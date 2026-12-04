@@ -62,7 +62,6 @@ GRP_TBL='<div class="tbl stack"><table><thead><tr><th>TLS 1.3 key-exchange group
 sec_page=f'''<main class="page wide" style="max-width:1080px"><div class="eyebrow">Post-quantum security</div>
 <h1>Getting FinP2P ready for quantum computers.</h1>
 <p class="lede">A large enough quantum computer would break the elliptic-curve cryptography that most of finance, and every major blockchain, relies on today. On 3 December 2026 Ownera published a proposed revision to the FinP2P specification that sets out how the network moves to post-quantum cryptography: layer by layer, institution by institution, without changing anyone's identity. This page explains it in plain terms, with the technical detail at the end.</p>
-<div class="note"><strong>Proposed, not live.</strong> Ownera labels this a proposed specification revision. It defines what a Router supports through declared levels and gives no deployment dates, so nothing here means FinP2P runs post-quantum cryptography in production today. Ownera's page is the authoritative text. {OSRC}</div>
 <nav class="toc" aria-label="On this page"><a href="#why">Why now</a><a href="#threats">The threats</a><a href="#what">What changes</a><a href="#modes">Hybrid or post-quantum only</a><a href="#levels">Five levels</a><a href="#migration">How the network moves</a><a href="#ledgers">Ledgers and custody</a><a href="#tech">Technical detail</a><a href="#read">Read more</a></nav>
 
 <h2 id="why">Why now</h2>
