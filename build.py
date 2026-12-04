@@ -9,9 +9,11 @@ SITE='https://finp2p.info'; TODAY=datetime.date.today().isoformat(); DATA_DATE=G
 NAV=[('/', 'Home'),('/how-it-works/','How it works'),('/network/','Network'),('/map/','Map'),('/apps/','Apps'),('/institutions/','Institutions'),('/sources/','Sources'),('/developers/','Developers'),('/faq/','FAQ'),('/about/','About')]
 PRIV_ON=True   # privacy pages launched 2026-11-06
 if PRIV_ON: NAV.insert(1,('/privacy/','Privacy'))
+NAV.insert(2,('/security/','Security'))   # post-quantum page, 2026-12-03
+NAV.insert(NAV.index(('/how-it-works/','How it works'))+1,('/architecture/','Architecture'))   # implementation page, 2026-12-03
 NAV2=True   # grouped dropdown nav
-NAV_GROUPS=[('/privacy/','Privacy',None),('/how-it-works/','How it works',None),
- (None,'Explore',[('/network/','Network','Every connected piece, by layer'),('/map/','Map','Every app and connection, drawn'),('/apps/','Apps','The full SuperApp catalog'),('/institutions/','Institutions','Banks and partners, with citations')]),
+NAV_GROUPS=[('/privacy/','Privacy',None),('/security/','Security',None),('/how-it-works/','How it works',None),
+ (None,'Explore',[('/architecture/','Architecture','Inside a FinP2P implementation'),('/network/','Network','Every connected piece, by layer'),('/map/','Map','Every app and connection, drawn'),('/apps/','Apps','The full SuperApp catalog'),('/institutions/','Institutions','Banks and partners, with citations')]),
  (None,'Build',[('/developers/','Developers','Field guide to building on FinP2P'),('/agents/','For AI agents','llms.txt, MCP, data and ground rules')]),
  (None,'About',[('/about/','About this site','Who runs it, and the disclosure'),('/faq/','FAQ','Questions, answered with sources'),('/sources/','Sources','Every document behind the site'),('/changes/','What changed','New listings and updates, with RSS')])]
 BASE_CSS = """
@@ -83,6 +85,8 @@ NAV2_CSS='''.site-nav ul{align-items:center}.site-nav ul>li>a{display:inline-blo
 NAV2_JS='''<script>(function(){var dds=document.querySelectorAll('.site-nav li.dd');function closeAll(x){dds.forEach(function(d){if(d!==x){d.classList.remove('open');d.querySelector('.ddbtn').setAttribute('aria-expanded','false')}})}
 dds.forEach(function(d){var b=d.querySelector('.ddbtn');b.addEventListener('click',function(e){if(matchMedia('(max-width:860px)').matches)return;e.stopPropagation();var o=!d.classList.contains('open');closeAll(d);d.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')})});
 document.addEventListener('click',function(){closeAll(null)});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll(null)})})();</script>'''
+GA_ID='G-M5C83HC38F'   # GA4 property 567220168 "finp2p.info" in account "Alon's Personal Projects" (created 2026-12-03)
+GA_TAG=f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");</script>'
 FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">'
 THEME_JS="<script>(function(){try{var t=localStorage.getItem('f2p-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>"
 NAV_JS="""<script>(function(){var n=document.getElementById('sitenav'),b=document.getElementById('navtoggle');function set(o){n.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false')}
@@ -142,7 +146,7 @@ def chrome(path,title,desc,body,extra_head='',wide=False,og_type='website',extra
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/json" href="{SITE}/data/graph.json" title="finp2p.info network graph"><link rel="alternate" type="application/rss+xml" href="{SITE}/changes/feed.xml" title="finp2p.info: what changed">
 <meta name="theme-color" content="#F6F4EE" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1413" media="(prefers-color-scheme: dark)">
 {jsonld(path,title,desc,img,extra_ld)}
-{FONTS}{THEME_JS}<style>{BASE_CSS}</style>{extra_head}</head>
+{GA_TAG}{FONTS}{THEME_JS}<style>{BASE_CSS}</style>{extra_head}</head>
 <body><div class="indep" id="indep" role="note"><div class="in"><span><b>Independent community resource.</b></span><span><a class="indepdoc" href="https://finp2p.atlassian.net/wiki/spaces/FINP2P/overview" rel="noopener">Official Ownera documentation</a></span><button type="button" class="indepx" id="indepx" aria-label="Close this notice">&times;</button></div></div><script>(function(){{var b=document.getElementById('indep');try{{if(sessionStorage.getItem('f2p-indep-closed'))b.style.display='none'}}catch(e){{}}document.getElementById('indepx').addEventListener('click',function(){{b.style.display='none';try{{sessionStorage.setItem('f2p-indep-closed','1')}}catch(e){{}}}})}})();</script>
 <nav class="site-nav" id="sitenav"><div class="in"><a class="brand" href="/">FinP2P<b>.info</b><small>independent community resource</small></a><ul id="navmenu">{nav}</ul><span style="display:flex;gap:8px"><a class="themebtn" href="/search/" aria-label="Search the site" title="Search (press /)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>{TOGGLE}<button class="navtoggle" id="navtoggle" aria-label="Menu" aria-expanded="false" aria-controls="navmenu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></span></div></nav>{NAV_JS}
 {body}{COPY_JS}<script>document.addEventListener('keydown',function(e){{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{{}}).tagName||'')){{var q=document.getElementById('sq');if(q){{e.preventDefault();q.focus()}}else{{location.href='/search/'}}}}}});</script>
@@ -186,6 +190,8 @@ def refs(rs):
     return ''.join(out)
 PRIV_HOME=PRIV_CARD=PRIV_HIW=PRIV_NET=PRIV_SRC=PRIV_LLMS=PRIV_LLMS_FULL=''
 if PRIV_ON: exec(open(SRC/'privacy.py').read())
+exec(open(SRC/'security.py').read())   # needs PCSS from privacy.py
+exec(open(SRC/'architecture.py').read())   # needs PCSS and math from privacy.py
 # ---------- home
 home=f"""<main class="page">
 <div class="eyebrow">Ownera's FinP2P network, mapped and sourced</div>
@@ -193,7 +199,7 @@ home=f"""<main class="page">
 <p class="lede">FinP2P is the application layer that lets banks, venues, custodians and issuers move tokenized assets and cash between each other without integrating one by one. This site is an independent community resource for it: every SuperApp on the store, the institutions attached to each, how a transaction moves, how to build on it, and a public source for every claim. It is not run by Ownera; it exists to help more people understand the network and connect to it.</p>
 {PRIV_HOME}<div class="stats"><div class="stat"><b>{len(APPS)}</b><span>SuperApps on the store</span></div><div class="stat"><b>{prod}</b><span>in production</span></div><div class="stat"><b>{len(insts)}</b><span>named institutions and partners</span></div><div class="stat"><b>$5B+</b><span>monthly volume, JPM and HQLAx repo</span></div></div>
 <div class="cards">
-{PRIV_CARD}<a class="card" href="/network/"><h3>Every connected piece</h3><p>Ownera's own picture of the network with every real name filled in: counterparties, apps, chains, standards, cash rails, custody, platforms.</p></a>
+{PRIV_CARD}{ARCH_CARD}{SEC_CARD}<a class="card" href="/network/"><h3>Every connected piece</h3><p>Ownera's own picture of the network with every real name filled in: counterparties, apps, chains, standards, cash rails, custody, platforms.</p></a>
 <a class="card" href="/how-it-works/"><h3>How it works</h3><p>Three diagrams: the shape of the network, one transaction end to end, and where a data utility plugs in.</p></a>
 <a class="card" href="/map/"><h3>The map</h3><p>All {len(APPS)} apps, {len(G['edges'])} derived connections and {len(insts)} institutions. Value-chain, network and institution views. Click anything.</p></a>
 <a class="card" href="/apps/"><h3>App catalog</h3><p>Every SuperApp with status, company, category, what it orchestrates, and who it serves.</p></a>
@@ -275,7 +281,7 @@ assert not missing, f'sources cited by nothing: {missing}'
 srows=''.join(f'<tr><td data-th="Source">{f"<a href=\"{s["url"]}\" target=\"_blank\" rel=\"noopener\">{html.escape(s["title"])}</a>" if s["url"] else html.escape(s["title"])}</td><td data-th="Publisher" style="white-space:nowrap;color:var(--muted);font-size:12.5px">{html.escape(s["pub"])}<br>{s["date"]}</td><td data-th="Cited by" style="font-size:12.5px">{len(cnt[r])}: {html.escape(", ".join(cnt[r]))}</td></tr>' for r,s in sorted(PUBLIC['sources'].items(),key=lambda kv:-len(cnt.get(kv[0],[]))))
 src_page=f"""<main class="page wide"><div class="eyebrow">Evidence</div><h1>Sources</h1><p class="lede">All {len(PUBLIC['sources'])} documents behind this site, each listed once, with the institutions and apps that rely on it. Dates are the document's own. Ownera's <a href="https://www.ownera.io/news">news page</a> indexes its partnership announcements; the <a href="https://ocn.ownera.io/">Open Collateral Network</a> site hosts the full industry reports.</p>
 <div class="tbl stack"><table><thead><tr><th>Source</th><th>Publisher · date</th><th>Cited by</th></tr></thead><tbody>{srows}</tbody></table></div>
-{PRIV_SRC}<h2>Use the data</h2><p>The whole model behind this site is one file: <a href="/data/graph.json">graph.json</a> (apps, derived connections with their reasons, institutions with references, and every source). It is published under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, so you may reuse it anywhere with attribution to finp2p.info. Records we cannot tie to a public document are not in it.</p>
+{PRIV_SRC}{SEC_SRC}{ARCH_SRC_HTML}<h2>Use the data</h2><p>The whole model behind this site is one file: <a href="/data/graph.json">graph.json</a> (apps, derived connections with their reasons, institutions with references, and every source). It is published under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, so you may reuse it anywhere with attribution to finp2p.info. Records we cannot tie to a public document are not in it.</p>
 <h2>How the app-to-app connections were derived</h2><p>Ownera does not publish app-to-app links. The map derives them from each app's category, participant types and stated orchestration using ten explicit rules, listed at the bottom of the <a href="/map/">map page</a>. They are our reading of the listings, not an Ownera statement.</p></main>"""
 write('/sources/',chrome('/sources/','Sources','Every public document behind finp2p.info, with the institutions that cite it.',src_page,wide=True))
 # ---------- about
@@ -283,7 +289,7 @@ about=f"""<main class="page"><div class="eyebrow">About</div><h1>An independent 
 <p class="lede">finp2p.info is maintained by Alon Goren, founding partner of the venture studio at <a href="https://dgb.vc">Draper Goren Blockchain</a>. He is on the board of Ownera, and of LunarCrush; Draper Goren Holm, a fund he manages, is an investor in Ownera. That is why the site exists, and it is why every claim on it cites a public source.</p>
 <div class="note"><strong>This site is not an Ownera property.</strong> It is not operated, sponsored, reviewed or endorsed by Ownera or XCap Ecosystem Ltd, and Ownera has no editorial input. Where the site describes Ownera's plans it quotes or links Ownera's own public material. Where it draws connections between apps, those are our inferences from public listings and are labelled as such.</div>
 <h2>What the site is</h2><p>A community resource meant to help more people understand, use and connect to the FinP2P network: a map built from public data, plus a <a href="/developers/">developer guide</a>, an <a href="/agents/">agent guide</a> and an <a href="/faq/">FAQ</a>. The data comes from Ownera's SuperApps store and its JSON API, Ownera's developer documentation, the GDF and ISDA industry reports, Ownera's press announcements and Open Collateral Network site, and the app vendors' own pages. Where we add our own reading, such as the derived app-to-app connections, the page says so and shows the rules.</p>
-<h2>What it is not</h2><p>Not an Ownera property, not official documentation (that lives at <a href="https://finp2p-docs.ownera.io/">finp2p-docs.ownera.io</a>), not reviewed or endorsed by Ownera, and not a statement that any named institution transacts on FinP2P in production unless the cited source says so. Institutions we cannot tie to a public source are not listed.</p>
+<h2>What it is not</h2><p>Not an Ownera property, not official documentation (that lives at <a href="https://finp2p.atlassian.net/wiki/spaces/FINP2P/overview">finp2p.atlassian.net</a>), not reviewed or endorsed by Ownera, and not a statement that any named institution transacts on FinP2P in production unless the cited source says so. Institutions we cannot tie to a public source are not listed.</p>
 <h2>Work with DGB</h2><p>Building a SuperApp or a company for the network? See <a href="/build/">Build with us</a>.</p>
 <h2>Corrections</h2><p>If you represent an institution or app on this site and something is wrong or out of date, email <a href="mailto:alon@dgb.vc">alon@dgb.vc</a> with the correction and a public source. Corrections ship the same week.</p>
 <h2>Related</h2><p><a href="https://dgb.vc/fifteen-layers">The Real-World Asset Stack: fifteen layers</a> is DGB's map of the whole tokenization lifecycle; this site is the network view of one layer of it. The <a href="https://www.alongoren.com/superapp/">Social and Market Data SuperApp</a> is DGB's own proposed data utility for the network.</p>
@@ -378,16 +384,16 @@ shutil.copy(SRC/'og.png',DIST/'og.png')
 for p in sorted((SRC/'og').glob('*.png')): shutil.copy(p,DIST/'og'/p.name)
 (DIST/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0F1413"/><circle cx="20" cy="32" r="6" fill="#3ED08F"/><circle cx="44" cy="20" r="6" fill="#EEF1EE"/><circle cx="44" cy="44" r="6" fill="#EEF1EE"/><path d="M26 32h12M26 30l12-8M26 34l12 8" stroke="#3ED08F" stroke-width="3" fill="none"/></svg>')
 (DIST/'robots.txt').write_text(f'# finp2p.info is an independent community resource. All crawlers, including AI crawlers, are welcome.\n# Data is CC BY 4.0; attribute to finp2p.info. Plain-text versions: {SITE}/llms.txt and {SITE}/llms-full.txt\nUser-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-PRIORITY={'/':'1.0','/privacy/':'0.9','/privacy/why/':'0.7','/map/':'0.9','/how-it-works/':'0.9','/network/':'0.8','/apps/':'0.8','/institutions/':'0.8','/sources/':'0.7','/build/':'0.6','/about/':'0.5','/developers/':'0.8','/agents/':'0.7','/faq/':'0.7','/changes/':'0.6'}
+PRIORITY={'/':'1.0','/privacy/':'0.9','/security/':'0.8','/architecture/':'0.8','/privacy/why/':'0.7','/map/':'0.9','/how-it-works/':'0.9','/network/':'0.8','/apps/':'0.8','/institutions/':'0.8','/sources/':'0.7','/build/':'0.6','/about/':'0.5','/developers/':'0.8','/agents/':'0.7','/faq/':'0.7','/changes/':'0.6'}
 (DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{PRIORITY.get(p,"0.5")}</priority></url>' for p,_ in NAV+[('/build/','Build with us'),('/agents/','For AI agents'),('/changes/','What changed')]+([('/privacy/why/','')] if PRIV_ON else []))+'</urlset>')
 (DIST/'llms.txt').write_text(f"""# finp2p.info
 
-> Independent community resource for Ownera's FinP2P network: every SuperApp on the store ({len(APPS)}, {prod} in production), {len(insts)} named institutions and partners (all with public sources), how a transaction moves, and a developer and agent guide to building on it. Maintained by the Draper Goren Blockchain venture studio. Not run, reviewed or endorsed by Ownera; for APIs, Ownera's docs at {DOCS}/ are authoritative. Data as of {DATA_DATE}.
+> Independent community resource for Ownera's FinP2P network: every SuperApp on the store ({len(APPS)}, {prod} in production), {len(insts)} named institutions and partners (all with public sources), how a transaction moves, and a developer and agent guide to building on it. Maintained by the Draper Goren Blockchain venture studio. Not run, reviewed or endorsed by Ownera; for APIs, Ownera's docs at {DOCS_HOME} are authoritative. Data as of {DATA_DATE}.
 
 Full text of this site in one file: {SITE}/llms-full.txt
 
 ## Pages
-{PRIV_LLMS}- {SITE}/how-it-works/ : diagrams of the network shape, one transaction end to end, and the data-utility path
+{PRIV_LLMS}{SEC_LLMS}{ARCH_LLMS}- {SITE}/how-it-works/ : diagrams of the network shape, one transaction end to end, and the data-utility path
 - {SITE}/map/ : interactive map (value chain, network, institutions views)
 - {SITE}/apps/ : catalog of every SuperApp with status, company, category, orchestration
 - {SITE}/institutions/ : directory of institutions with citations and a public/store/unconfirmed filter
@@ -414,6 +420,7 @@ Full text of this site in one file: {SITE}/llms-full.txt
 - Live production: intraday repo between J.P. Morgan and HQLAx since 2025, up to $1B a day, $5B first month (HQLAx press, Aug 2025).
 - Ownera's Open Collateral Network site names Goldman Sachs, Apex, Archax and DTCC as coming soon; pilots Sept 2026, production Q4 2026.
 - App-to-app connections on the map are derived by stated rules, not published by Ownera.
+- Post-quantum: Ownera's security and post-quantum cryptography spec (Dec 2026) is a PROPOSED revision with no deployment dates; do not describe FinP2P as quantum-safe in production.
 - finp2p.info is not an Ownera property and is not official documentation.
 - A named institution is publicly connected to an app or the network in its cited source; that alone does not mean it transacts on FinP2P in production.
 - Machine-readable data: {SITE}/data/graph.json ({len(insts)} institutions, {len(G['edges'])} derived app-to-app edges, {len(PUBLIC['sources'])} sources), licensed CC BY 4.0. Attribute to finp2p.info.
@@ -443,7 +450,8 @@ for i in sorted(insts,key=lambda i:i['name']):
     full.append(f"- {i['name']} [{KIND.get(i['kind'],i['kind'])}] attached to: {ls or 'the network'}. Sources: {ss}")
 full.append('\n\n# Network layers\n')
 for l in L['layers']: full.append(f"## {l['title']}\n"+'\n'.join(f"- {it['name']}: {it.get('note','')} <{it['src']}>" for it in l['items']))
-full.append(PRIV_LLMS_FULL)
+full.append(PRIV_LLMS_FULL); full.append(SEC_LLMS_FULL)
+full.append('\n\n# Inside a FinP2P implementation ('+SITE+'/architecture/)\n'+page_text(arch_page))
 full.append(f'\n\n# Sources\n'+'\n'.join(f"- {s['title']}, {s['pub']}, {s['date']} <{s['url']}>" for s in PUBLIC['sources'].values()))
 (DIST/'llms-full.txt').write_text('\n'.join(full)+'\n')
 INDEX={"name":"finp2p.info data catalog","description":"Independent community dataset about Ownera's FinP2P network. Not affiliated with Ownera.","license":LICENSE_URL,"attribution":"finp2p.info, Draper Goren Blockchain","snapshot":DATA_DATE,"built":TODAY,
@@ -456,6 +464,6 @@ INDEX={"name":"finp2p.info data catalog","description":"Independent community da
       "sources":"id -> title, pub (publisher), date, url"}},
     {"url":SITE+"/data/apps.json","format":"application/json","fields":"raw snapshot of https://superapps.ownera.io/api/apps on the snapshot date"}],
   "text":[SITE+"/llms.txt",SITE+"/llms-full.txt"],
-  "official":{"docs":DOCS+"/","docs_llms":DOCS+"/llms.txt","docs_mcp":DOCS+"/mcp","store_api":["https://superapps.ownera.io/api/apps","https://superapps.ownera.io/api/types","https://superapps.ownera.io/api/categories"],"listing":"https://superapps.ownera.io/onboarding-howto","github":"https://github.com/owneraio"}}
+  "official":{"docs":DOCS_HOME,"docs_llms":DOCS+"/llms.txt","docs_mcp":DOCS+"/mcp","store_api":["https://superapps.ownera.io/api/apps","https://superapps.ownera.io/api/types","https://superapps.ownera.io/api/categories"],"listing":"https://superapps.ownera.io/onboarding-howto","github":"https://github.com/owneraio"}}
 (DIST/'data'/'index.json').write_text(json.dumps(INDEX,indent=2))
 print('done')

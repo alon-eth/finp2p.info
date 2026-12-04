@@ -38,6 +38,10 @@ PAGES=[
   'New listings, production launches and partnerships, each with a source. Follow by RSS.'),
  ('search','Search','Search the FinP2P network.',
   'Every app, institution, chain, source and FAQ answer on finp2p.info.'),
+ ('architecture','Architecture','Inside a FinP2P implementation.',
+  'One Router per institution, intents instead of raw transactions, and connectors that give every ledger the same operations.'),
+ ('security','Post-quantum security','Getting FinP2P ready for quantum computers.',
+  'Ownera’s proposed spec, explained: ML-KEM and ML-DSA, hybrid by default, five levels, no change of identity.'),
  ('build','Build with us','Building a SuperApp, or building for the network?',
   'Draper Goren Blockchain co-founds and backs the companies that make tokenized markets work.'),
 ]
@@ -55,7 +59,9 @@ h1{{margin:22px 0 0;font:400 {size}px/1.06 'Fraunces',Georgia,serif;letter-spaci
 <div class="dots"><i style="background:#E0B25A"></i><i style="background:#6C9BF2"></i><i style="background:#E06C6C"></i><i style="background:#3ED08F"></i><i style="background:#C98BD9"></i></div>
 <div class="eye">{eye}</div><h1>{h1}</h1><div class="sub">{sub}</div><div class="line"></div></div>"""
 tmp=Path(tempfile.mkdtemp())
+import sys; ONLY=set(sys.argv[1:])   # optional: python3 tools/make-og.py security architecture
 for slug,eye,h1,sub in PAGES:
+    if ONLY and slug not in ONLY: continue
     size=72 if len(h1)<46 else 62 if len(h1)<62 else 54
     f=tmp/f'{slug}.html'; f.write_text(TPL.format(size=size,eye=html.escape(eye),h1=html.escape(h1),sub=html.escape(sub)))
     subprocess.run([CHROME,'--headless=new','--disable-gpu','--hide-scrollbars','--force-device-scale-factor=1',

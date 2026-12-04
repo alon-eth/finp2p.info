@@ -3,10 +3,14 @@
 # documentation and links to it; nothing here comes from private material. Re-check links when docs move.
 DOCS='https://finp2p-docs.ownera.io'
 CHECKED='2026-10-13'   # when the Ownera links and facts on these pages were last checked by hand
-def d(p): return f'{DOCS}/{p}'
+# 2026-12-03: Ownera asked us to send readers to the new docs home while the old docs site has problems.
+# Every human-facing docs link goes there until Ownera says otherwise. To switch back, set DOCS_HOME=DOCS+'/'
+# and restore d(). The MCP server and llms.txt endpoints below stay on DOCS: agents call them as tools.
+DOCS_HOME='https://finp2p.atlassian.net/wiki/spaces/FINP2P/overview'
+def d(p): return DOCS_HOME   # was f'{DOCS}/{p}' (deep links into the old docs site)
 def a(url,label): return f'<a href="{url}" target="_blank" rel="noopener">{label}</a>'
 def code(txt,copy=True,wrap=False): return f'<pre{" data-copy" if copy else ""}{" style=\"white-space:pre-wrap\"" if wrap else ""}><code>{html.escape(txt.strip())}</code></pre>'
-OFFICIAL=f'''<div class="note"><strong>Community guide, not official documentation.</strong> finp2p.info is an independent community resource. It is not run, reviewed or endorsed by Ownera. This page summarizes Ownera's public documentation so more builders can find their way onto the network; where it and {a(DOCS+'/','the official docs')} disagree, the official docs win. Sandbox access, credentials and listing decisions come from Ownera, not from us. Links checked {CHECKED}.</div>'''
+OFFICIAL=f'''<div class="note"><strong>Community guide, not official documentation.</strong> finp2p.info is an independent community resource. It is not run, reviewed or endorsed by Ownera. This page summarizes Ownera's public documentation so more builders can find their way onto the network; where it and {a(DOCS_HOME,'the official docs')} disagree, the official docs win. Sandbox access, credentials and listing decisions come from Ownera, not from us. Links checked {CHECKED}.</div>'''
 CHAINS=next(l for l in json.load(open(DATA/'layers.json'))['layers'] if l['id']=='chains')['items']
 
 # ---------- /developers/
@@ -97,7 +101,7 @@ openssl rsa -in prv.key -RSAPublicKey_out -out pub.key   # send pub.key to Owner
 
 <h2 id="code">Open code and public endpoints</h2>
 <div class="tbl stack"><table><thead><tr><th>What</th><th>Where</th><th>Auth</th></tr></thead><tbody>
-<tr><td>Official docs, guides and API reference</td><td data-th="Where">{a(DOCS+'/','finp2p-docs.ownera.io')}</td><td data-th="Auth">none</td></tr>
+<tr><td>Official docs, guides and API reference</td><td data-th="Where">{a(DOCS_HOME,'finp2p.atlassian.net (FinP2P space)')}</td><td data-th="Auth">none</td></tr>
 <tr><td>Docs index for LLMs</td><td data-th="Where">{a(DOCS+'/llms.txt','finp2p-docs.ownera.io/llms.txt')}</td><td data-th="Auth">none</td></tr>
 <tr><td>Docs MCP server (search and read the OpenAPI specs from an agent)</td><td data-th="Where"><code>{DOCS}/mcp</code></td><td data-th="Auth">none to read</td></tr>
 <tr><td>SuperApps store API: apps, participant types, categories</td><td data-th="Where">{a('https://superapps.ownera.io/api/apps','/api/apps')} · {a('https://superapps.ownera.io/api/types','/api/types')} · {a('https://superapps.ownera.io/api/categories','/api/categories')}</td><td data-th="Auth">none</td></tr>
@@ -111,13 +115,13 @@ openssl rsa -in prv.key -RSAPublicKey_out -out pub.key   # send pub.key to Owner
 <p>If you built on FinP2P, <a href="/build/">tell us</a>: we will add it to the map, and if you are a founder, Draper Goren Blockchain may want to back it. If this guide has drifted from the official docs, email <a href="mailto:alon@dgb.vc">alon@dgb.vc</a> and we will fix it the same week.</p>
 </main>"""
 write('/developers/',chrome('/developers/','Build on FinP2P: developer guide','A community field guide to building on Ownera\'s FinP2P network: integration paths, the Router model, authentication, hello world, ledger, custody and data adapters, and how to get a SuperApp listed. Independent of Ownera.',dev,
-    extra_ld=[{"@type":"TechArticle","headline":"Build on FinP2P: a field guide","url":SITE+"/developers/","dateModified":TODAY,"author":{"@id":SITE+"/#publisher"},"about":["FinP2P","Ownera Router","SuperApps"],"isBasedOn":DOCS+"/"}]))
+    extra_ld=[{"@type":"TechArticle","headline":"Build on FinP2P: a field guide","url":SITE+"/developers/","dateModified":TODAY,"author":{"@id":SITE+"/#publisher"},"about":["FinP2P","Ownera Router","SuperApps"],"isBasedOn":DOCS_HOME}]))
 
 # ---------- /agents/
 MCP_CC=f'claude mcp add --transport http ownera-docs {DOCS}/mcp'
 MCP_JSON=json.dumps({"mcpServers":{"ownera-docs":{"type":"http","url":f"{DOCS}/mcp"}}},indent=2)
 RULES=f'''You are working with Ownera's FinP2P network. Ground rules:
-- finp2p.info is an independent community resource, not Ownera. For APIs and behaviour, Ownera's docs ({DOCS}) are authoritative; use the ownera-docs MCP server or {DOCS}/llms.txt instead of guessing endpoints.
+- finp2p.info is an independent community resource, not Ownera. For APIs and behaviour, Ownera's docs ({DOCS_HOME}) are authoritative; use the ownera-docs MCP server or {DOCS}/llms.txt instead of guessing endpoints.
 - For whether an app is listed and its status (production, sandbox, development), the live store API (https://superapps.ownera.io/api/apps) is authoritative. finp2p.info is a snapshot; check its date.
 - On finp2p.info, app-to-app connections are derived by stated rules, not published by Ownera. Say "derived" when you use them.
 - An institution named on finp2p.info is publicly connected to an app or the network in the cited source. That does not mean it transacts on FinP2P in production. Quote the source.
@@ -192,7 +196,7 @@ write('/agents/',chrome('/agents/','FinP2P for AI agents and LLMs','How AI agent
 live=[n['name'] for n in nodes if n['status']=='production']
 FAQ=[
  ('About this site',[
-  ('Is finp2p.info an Ownera website?',f'No. finp2p.info is an independent community resource maintained by Alon Goren and the Draper Goren Blockchain venture studio. It is not operated, sponsored, reviewed or endorsed by Ownera or XCap Ecosystem Ltd, and Ownera has no editorial input. The official sources are {a("https://www.ownera.io/","ownera.io")}, {a(DOCS+"/","Ownera\'s developer docs")} and the {a("https://superapps.ownera.io/","SuperApps store")}.'),
+  ('Is finp2p.info an Ownera website?',f'No. finp2p.info is an independent community resource maintained by Alon Goren and the Draper Goren Blockchain venture studio. It is not operated, sponsored, reviewed or endorsed by Ownera or XCap Ecosystem Ltd, and Ownera has no editorial input. The official sources are {a("https://www.ownera.io/","ownera.io")}, {a(DOCS_HOME,"Ownera\'s developer docs")} and the {a("https://superapps.ownera.io/","SuperApps store")}.'),
   ('Why does it exist?','To help more people understand, connect to and build on the network. Ownera\'s store, docs and industry reports contain a lot of public information, spread across many places. This site puts it in one map with a source on every claim.'),
   ('Does the maintainer have a conflict of interest?','Yes, and it is disclosed on every page. Alon Goren is on the board of Ownera, and Draper Goren Holm, a fund he manages, is an Ownera investor. He is also on the board of LunarCrush, the data provider behind a proposed SuperApp. That is why every institution on the site needs a public source and anything without one is left off. See the <a href="/about/">about page</a>.'),
   ('How current is the data?',f'The app and institution data is a snapshot taken on {DATA_DATE}, from the store\'s public API and the documents on the <a href="/sources/">sources page</a>. For an app\'s current status, check the store itself.'),
@@ -211,7 +215,7 @@ FAQ=[
  ('Building',[
   ('How do I start building on FinP2P?','Decide whether you are building a business application (your product talks to a Router) or a utility or connector (the Router calls your adapter). Then follow the <a href="/developers/">developer guide</a>, which links each step to Ownera\'s official docs.'),
   ('Do I need to run my own Router?','Usually not. Financial institutions run Routers, one per organisation. If you are a software vendor or fintech, your app connects to your clients\' Routers, either as SaaS or deployed inside the institution.'),
-  ('How do I get sandbox access and credentials?',f'From Ownera. You generate an RSA key pair, send Ownera the public key, and receive an API key, an organisation ID and a sandbox Router URL. The process is in the {a(DOCS+"/reference/authorization","Authorization reference")}, and listing starts at {a("https://superapps.ownera.io/onboarding-howto","superapps.ownera.io/onboarding-howto")}.'),
+  ('How do I get sandbox access and credentials?',f'From Ownera. You generate an RSA key pair, send Ownera the public key, and receive an API key, an organisation ID and a sandbox Router URL. The process is in the {a(d("reference/authorization"),"Authorization reference")}, and listing starts at {a("https://superapps.ownera.io/onboarding-howto","superapps.ownera.io/onboarding-howto")}.'),
   ('What languages and tools can I use?','Anything that speaks HTTPS, signs RS256 JWTs and does GraphQL. Ownera publishes adapter skeletons in Node.js and Java and a reference adapter for EVM chains on <a href="https://github.com/owneraio" target="_blank" rel="noopener">GitHub</a>.'),
   ('How do I get my app listed on the SuperApps store?','Six steps, run by Ownera: portal sign-up, company profile, draft submission, review and agreements (including KYC due diligence), sandbox integration, then promotion to production. Summary in the <a href="/developers/#listing">developer guide</a>.'),
   ('What does listing cost?','Ownera does not publish listing fees. Ask Ownera.'),
@@ -225,7 +229,7 @@ FAQ=[
 ]
 def strip_tags(s): return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>','',s))).strip()
 def qid(q): return 'q-'+re.sub('[^a-z0-9]+','-',q.lower()).strip('-')[:60]
-FAQ+=globals().get('PRIVACY_FAQ',[])
+FAQ+=globals().get('PRIVACY_FAQ',[])+globals().get('SEC_FAQ',[])
 faq_html=''.join(f'<h2>{g}</h2>'+''.join(f'<details class="qa" id="{qid(q)}"><summary>{html.escape(q)}</summary><p>{ans}</p></details>' for q,ans in qs) for g,qs in FAQ)
 faq_page=f"""<main class="page"><div class="eyebrow">FAQ</div><h1>Questions about FinP2P, answered with sources.</h1>
 <p class="lede">What the network is, what is live, how to build on it, how agents can use it, and who runs this site. Every answer links to the page or public document behind it.</p>
