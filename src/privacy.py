@@ -9,8 +9,9 @@ def pref(ids):
     return ''.join(out)
 
 # ---------- home hooks
-PRIV_HOME=f'''<a class="privband" href="/privacy/"><span class="pill prod">New</span><span><b>Need-to-know privacy on FinP2P.</b> Only the parties to a trade see the trade, on every chain. Who sees what, privacy by chain, and what it costs.</span><span class="arr">→</span></a>
-<style>.privband{{display:flex;gap:12px;align-items:center;margin:22px 0 4px;padding:14px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--muted);text-decoration:none;font-size:15px}}.privband b{{color:var(--ink)}}.privband .arr{{margin-left:auto;color:var(--accent);font-size:20px}}.privband:hover{{filter:brightness(1.03)}}</style>'''
+PRIV_HOME=f'''<div class="newtiles"><a class="privband" href="/privacy/"><span class="pill prod">New</span><b>Need-to-know privacy on FinP2P.</b><span>Only the parties to a trade see the trade, on every chain. Who sees what, privacy by chain, and what it costs.</span><span class="arr">→</span></a>
+<a class="privband" href="/security/"><span class="pill prod">New</span><b>Post-quantum security on FinP2P.</b><span>The proposed plan to make the network quantum-safe, layer by layer, without changing anyone's identity. Explained.</span><span class="arr">→</span></a></div>
+<style>.newtiles{{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin:22px 0 4px}}.privband{{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:18px 18px 14px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--muted);text-decoration:none;font-size:15px}}.privband b{{color:var(--ink);font:500 21px/1.25 var(--serif)}}.privband .pill{{margin:0}}.privband .arr{{margin-top:auto;align-self:flex-end;color:var(--accent);font-size:22px}}.privband:hover{{filter:brightness(1.03)}}</style>'''
 PRIV_CARD='<a class="card" href="/privacy/" style="border-color:var(--accent)"><h3>Need-to-know privacy</h3><p>How FinP2P keeps trades visible only to the parties in them, across every chain: who sees what, privacy by chain, costs, and six questions to ask any vendor.</p></a>\n'
 
 # ---------- the network diagram: three institutions, one trade, one bystander
